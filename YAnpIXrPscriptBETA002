@@ -1,4 +1,4 @@
--- Bandits9Script GUI — Полностью рабочий AimBot
+-- Bandits9Script GUI — Полностью рабочий AimBot с улучшенными Chams
 -- LocalScript для StarterPlayerScripts
 
 local Players = game:GetService("Players")
@@ -220,147 +220,184 @@ FOVCircle.Parent = ScreenGui
 local CircleCorner = Instance.new("UICorner"); CircleCorner.CornerRadius = UDim.new(1,0); CircleCorner.Parent = FOVCircle
 local CircleStroke = Instance.new("UIStroke"); CircleStroke.Color = Color3.fromRGB(255, 255, 255); CircleStroke.Thickness = 2; CircleStroke.Parent = FOVCircle
 
--- ========== HIGHLIGHT CHAMS СИСТЕМА ==========
+-- ========== УЛУЧШЕННАЯ СИСТЕМА CHAMS С УРОНОМ ДЛЯ ВСЕХ ИГРОКОВ ==========
 local chamsEnabled = false
-local highlightFolder = Instance.new("Folder")
-highlightFolder.Name = "HighlightFolder"
-highlightFolder.Parent = ScreenGui
+local highlights = {}
+local healthConnections = {}
+local lastHealth = {}
 
-local playerHighlights = {}
-local damageConnections = {}
-local lastHealthValues = {}
-
--- Цвета для Highlight
-local normalHighlightColor = Color3.fromRGB(180, 120, 255) -- Мягкий фиолетовый
-local damageHighlightColor = Color3.fromRGB(255, 80, 80)   -- Красный при уроне
-
-local function createHighlight(character, player)
-    if not character then return end
+-- 🎯 Функция создания подсветки для игрока
+local function createHighlightForPlayer(targetPlayer, character)
+    if not character or not targetPlayer or targetPlayer == player then return end
     
     -- Удаляем старый highlight если есть
-    if playerHighlights[player] then
-        playerHighlights[player]:Destroy()
-        playerHighlights[player] = nil
+    if highlights[targetPlayer] then
+        highlights[targetPlayer]:Destroy()
+        highlights[targetPlayer] = nil
     end
     
-    -- Создаем Highlight
+    -- Отключаем старую связь здоровья если есть
+    if healthConnections[targetPlayer] then
+        healthConnections[targetPlayer]:Disconnect()
+        healthConnections[targetPlayer] = nil
+    end
+    
+    -- Создаем новый highlight
     local highlight = Instance.new("Highlight")
-    highlight.Name = "Highlight_" .. player.Name
-    highlight.Adornee = character
-    highlight.FillColor = normalHighlightColor
+    highlight.Name = "Chams_" .. targetPlayer.Name
+    highlight.FillColor = Color3.fromRGB(180, 120, 255) -- фиолетовый
     highlight.FillTransparency = 0.7
-    highlight.OutlineColor = normalHighlightColor
+    highlight.OutlineColor = Color3.fromRGB(180, 120, 255)
     highlight.OutlineTransparency = 0.3
     highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-    highlight.ZIndex = 9999
-    highlight.Parent = highlightFolder
+    highlight.Adornee = character
+    highlight.Parent = ScreenGui
+    highlights[targetPlayer] = highlight
     
-    playerHighlights[player] = highlight
-    lastHealthValues[player] = character:FindFirstChild("Humanoid") and character.Humanoid.Health or 100
-    
-    -- Отслеживаем урон (только когда HP уменьшается)
-    local humanoid = character:WaitForChild("Humanoid")
-    damageConnections[player] = humanoid.HealthChanged:Connect(function(newHealth)
-        local oldHealth = lastHealthValues[player] or newHealth
+    -- Отслеживаем здоровье если есть humanoid
+    local humanoid = character:WaitForChild("Humanoid", 5) -- Ждем до 5 секунд
+    if humanoid then
+        lastHealth[targetPlayer] = humanoid.Health
         
-        -- Проверяем, что HP действительно уменьшилось (игрок получил урон)
-        if newHealth < oldHealth then
-            -- Игрок получил урон - меняем цвет на красный
-            if playerHighlights[player] and playerHighlights[player].Parent then
-                playerHighlights[player].FillColor = damageHighlightColor
-                playerHighlights[player].OutlineColor = damageHighlightColor
-                
-                -- Возвращаем обычный цвет через 1.25 секунды
-                task.delay(1.25, function()
-                    if playerHighlights[player] and playerHighlights[player].Parent then
-                        playerHighlights[player].FillColor = normalHighlightColor
-                        playerHighlights[player].OutlineColor = normalHighlightColor
-                    end
-                end)
+        -- Создаем связь для отслеживания урона
+        healthConnections[targetPlayer] = humanoid.HealthChanged:Connect(function(newHealth)
+            local oldHealth = lastHealth[targetPlayer] or newHealth
+            
+            -- Если здоровье уменьшилось (игрок получил урон)
+            if newHealth < oldHealth then
+                local highlight = highlights[targetPlayer]
+                if highlight and highlight.Parent then
+                    -- Меняем цвет на красный
+                    highlight.FillColor = Color3.fromRGB(255, 80, 80)
+                    highlight.OutlineColor = Color3.fromRGB(255, 80, 80)
+                    
+                    -- Возвращаем фиолетовый через 0.5 секунды
+                    task.delay(0.5, function()
+                        if highlight and highlight.Parent then
+                            highlight.FillColor = Color3.fromRGB(180, 120, 255)
+                            highlight.OutlineColor = Color3.fromRGB(180, 120, 255)
+                        end
+                    end)
+                end
             end
-        end
+            
+            -- Сохраняем текущее здоровье
+            lastHealth[targetPlayer] = newHealth
+        end)
         
-        -- Обновляем последнее значение HP
-        lastHealthValues[player] = newHealth
-    end)
+        print("🔹 Создан чамс для: " .. targetPlayer.Name)
+    end
 end
 
-local function removeHighlight(player)
-    if playerHighlights[player] then
-        playerHighlights[player]:Destroy()
-        playerHighlights[player] = nil
-    end
+-- 🔄 Настройка игрока (существующие и новые)
+local function setupPlayer(targetPlayer)
+    if targetPlayer == player then return end
     
-    if damageConnections[player] then
-        damageConnections[player]:Disconnect()
-        damageConnections[player] = nil
-    end
-    
-    lastHealthValues[player] = nil
-end
-
-local function enableChams()
-    chamsEnabled = true
-    highlightFolder:ClearAllChildren()
-    playerHighlights = {}
-    damageConnections = {}
-    lastHealthValues = {}
-    
-    -- Создаем highlights для всех существующих игроков
-    for _, otherPlayer in pairs(Players:GetPlayers()) do
-        if otherPlayer ~= Players.LocalPlayer and otherPlayer.Character then
-            createHighlight(otherPlayer.Character, otherPlayer)
-        end
-    end
-    
-    -- Отслеживаем появление новых игроков
-    Players.PlayerAdded:Connect(function(newPlayer)
-        newPlayer.CharacterAdded:Connect(function(character)
-            if chamsEnabled then
-                createHighlight(character, newPlayer)
+    -- Если персонаж уже существует
+    if targetPlayer.Character then
+        task.spawn(function()
+            task.wait(1) -- Даем время на загрузку
+            if chamsEnabled and targetPlayer.Character then
+                createHighlightForPlayer(targetPlayer, targetPlayer.Character)
             end
         end)
-    end)
-    
-    -- Отслеживаем появление персонажей существующих игроков
-    for _, otherPlayer in pairs(Players:GetPlayers()) do
-        if otherPlayer ~= Players.LocalPlayer then
-            otherPlayer.CharacterAdded:Connect(function(character)
-                if chamsEnabled then
-                    createHighlight(character, otherPlayer)
-                end
-            end)
-        end
     end
     
-    -- Отслеживаем выход игроков
-    Players.PlayerRemoving:Connect(function(leftPlayer)
-        removeHighlight(leftPlayer)
+    -- При появлении нового персонажа
+    targetPlayer.CharacterAdded:Connect(function(character)
+        if chamsEnabled then
+            task.wait(1) -- Даем время на загрузку
+            createHighlightForPlayer(targetPlayer, character)
+        end
     end)
 end
 
-local function disableChams()
-    chamsEnabled = false
+-- 🚀 Включение Chams для ВСЕХ игроков
+local function enableChams()
+    if chamsEnabled then return end
     
-    -- Удаляем все highlights
-    for player, highlight in pairs(playerHighlights) do
+    chamsEnabled = true
+    print("🟣 ВКЛЮЧАЕМ CHAMS ДЛЯ ВСЕХ ИГРОКОВ...")
+    
+    -- Очищаем старые подсветки
+    for targetPlayer, highlight in pairs(highlights) do
         if highlight then
             highlight:Destroy()
         end
     end
+    highlights = {}
     
-    playerHighlights = {}
-    
-    -- Отключаем все соединения
-    for player, connection in pairs(damageConnections) do
+    -- Отключаем старые соединения
+    for targetPlayer, connection in pairs(healthConnections) do
         if connection then
             connection:Disconnect()
         end
     end
-    damageConnections = {}
-    lastHealthValues = {}
+    healthConnections = {}
+    lastHealth = {}
     
-    highlightFolder:ClearAllChildren()
+    -- Создаем подсветки для ВСЕХ существующих игроков
+    for _, targetPlayer in pairs(Players:GetPlayers()) do
+        if targetPlayer ~= player then
+            setupPlayer(targetPlayer)
+        end
+    end
+    
+    -- Отслеживаем НОВЫХ игроков
+    local playerAddedConnection
+    playerAddedConnection = Players.PlayerAdded:Connect(function(newPlayer)
+        if chamsEnabled then
+            print("🔹 Новый игрок присоединился: " .. newPlayer.Name)
+            setupPlayer(newPlayer)
+        else
+            playerAddedConnection:Disconnect()
+        end
+    end)
+    
+    -- Отслеживаем выход игроков
+    local playerRemovingConnection
+    playerRemovingConnection = Players.PlayerRemoving:Connect(function(leftPlayer)
+        if highlights[leftPlayer] then
+            highlights[leftPlayer]:Destroy()
+            highlights[leftPlayer] = nil
+        end
+        if healthConnections[leftPlayer] then
+            healthConnections[leftPlayer]:Disconnect()
+            healthConnections[leftPlayer] = nil
+        end
+        lastHealth[leftPlayer] = nil
+        print("🔹 Игрок вышел: " .. leftPlayer.Name)
+    end)
+    
+    print("✅ CHAMS ВКЛЮЧЕНЫ ДЛЯ ВСЕХ ИГРОКОВ")
+    print("👥 Текущие игроки: " .. #Players:GetPlayers())
+end
+
+-- 🚫 Выключение Chams
+local function disableChams()
+    if not chamsEnabled then return end
+    
+    chamsEnabled = false
+    print("🔴 ВЫКЛЮЧАЕМ CHAMS...")
+    
+    -- Удаляем все подсветки
+    for targetPlayer, highlight in pairs(highlights) do
+        if highlight then
+            highlight:Destroy()
+        end
+    end
+    highlights = {}
+    
+    -- Отключаем все соединения
+    for targetPlayer, connection in pairs(healthConnections) do
+        if connection then
+            connection:Disconnect()
+        end
+    end
+    healthConnections = {}
+    lastHealth = {}
+    
+    print("✅ CHAMS ВЫКЛЮЧЕНЫ ДЛЯ ВСЕХ ИГРОКОВ")
 end
 
 -- ========== ФУНКЦИЯ СКРЫТИЯ/ПОКАЗА GUI ПРИ НАЖАТИИ G ==========
@@ -627,7 +664,6 @@ local function startAimbot()
     end)
 end
 
--- Остальные функции (getRandomAlivePlayer, teleportToPlayer, isPlayerAlive, startSpeedGlitch, startSpin, startKillAll)
 local function getRandomAlivePlayer()
     local alivePlayers = {}
     for _, v in pairs(Players:GetPlayers()) do
@@ -854,9 +890,10 @@ buttonInstances["CHAMS: OFF"].MouseButton1Click:Connect(function()
         buttonInstances["CHAMS: OFF"].Text = "CHAMS: ON"
         buttonInstances["CHAMS: OFF"].BackgroundColor3 = Color3.fromRGB(50, 150, 50)
         enableChams()
-        print("👁️ HIGHLIGHT CHAMS ВКЛЮЧЕНЫ!")
-        print("💜 Игроки подсвечены мягким фиолетовым")
-        print("🔴 При получении урона (уменьшении HP) - красный цвет на 1.25 секунды")
+        print("👁️ CHAMS ВКЛЮЧЕНЫ ДЛЯ ВСЕХ ИГРОКОВ!")
+        print("💜 Обычный цвет: фиолетовый")
+        print("🔴 При уроне: красный на 0.5 секунды")
+        print("👥 Работает на всех текущих и новых игроках")
     else
         buttonInstances["CHAMS: OFF"].Text = "CHAMS: OFF"
         buttonInstances["CHAMS: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
@@ -874,14 +911,14 @@ end)
 player.CharacterAdded:Connect(function(character)
     print("♻️ Персонаж обновлен")
     if settings.Enabled then
-        wait(2)
+        task.wait(2)
         startAimbot()
     end
 end)
 
 print("✅ BANDITS9SCRIPT GUI загружен!")
 print("🎯 УЛУЧШЕННЫЙ AimBot: FOV 100, автоматическая левая кнопка мыши")
-print("👁️ HIGHLIGHT CHAMS: мягкий фиолетовый + красный при уроне")
-print("🔴 Красный цвет ТОЛЬКО когда HP уменьшается")
+print("👁️ CHAMS С УРОНОМ: фиолетовый + красный при любом уроне на 0.5 сек")
+print("👥 РАБОТАЕТ НА ВСЕХ ИГРОКАХ: текущих и новых")
 print("🎮 Нажмите G для скрытия/показа GUI")
 print("🚀 GUI теперь поверх всего интерфейса Roblox!")
