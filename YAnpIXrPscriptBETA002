@@ -1,5 +1,4 @@
--- Bandits9Script GUI — Полностью рабочий AimBot с улучшенными Chams
--- LocalScript для StarterPlayerScripts
+---ЕСЛИ ТЫ СПРИРАТИЛ ТО ТЫ СЫН ХУЙНИ
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -12,7 +11,6 @@ local CoreGui = game:GetService("CoreGui")
 local player = Players.LocalPlayer
 local mouse = player:GetMouse()
 
--- Настройки
 local settings = {
     Enabled = false,
     FOV = 100,
@@ -24,7 +22,6 @@ local settings = {
     ChamsEnabled = false
 }
 
--- ========== GUI ==========
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "BANDITS9SCRIPT_GUI"
 ScreenGui.Parent = CoreGui
@@ -51,7 +48,6 @@ UIStroke.Color = Color3.fromRGB(255, 255, 255)
 UIStroke.Thickness = 2
 UIStroke.Parent = MainFrame
 
--- Header
 local Title = Instance.new("TextLabel")
 Title.Size = UDim2.new(1, 0, 0, 28)
 Title.Position = UDim2.new(0, 0, 0, 0)
@@ -65,7 +61,6 @@ Title.BorderSizePixel = 0
 Title.ZIndex = 10000
 Title.Parent = MainFrame
 
--- Обводка для текста заголовка
 local TitleTextStroke = Instance.new("UIStroke")
 TitleTextStroke.Color = Color3.fromRGB(0, 0, 0)
 TitleTextStroke.Thickness = 2
@@ -80,7 +75,6 @@ TitleStroke.Color = Color3.fromRGB(255, 255, 255)
 TitleStroke.Thickness = 1
 TitleStroke.Parent = Title
 
--- Left tabs
 local TabsFrame = Instance.new("Frame")
 TabsFrame.Size = UDim2.new(0, 100, 1, -34)
 TabsFrame.Position = UDim2.new(0, 8, 0, 34)
@@ -109,7 +103,9 @@ for i, name in ipairs(tabNames) do
     btnTextStroke.Thickness = 2
     btnTextStroke.Parent = btn
     
-    local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0,6); c.Parent = btn
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0,6)
+    c.Parent = btn
     local stroke = Instance.new("UIStroke")
     stroke.Color = Color3.fromRGB(255, 255, 255)
     stroke.Thickness = 1
@@ -117,7 +113,6 @@ for i, name in ipairs(tabNames) do
     tabButtons[name] = btn
 end
 
--- Right content area
 local ContentFrame = Instance.new("Frame")
 ContentFrame.Size = UDim2.new(1, -116, 1, -34)
 ContentFrame.Position = UDim2.new(0, 108, 0, 34)
@@ -125,7 +120,6 @@ ContentFrame.BackgroundTransparency = 1
 ContentFrame.ZIndex = 10000
 ContentFrame.Parent = MainFrame
 
--- Create pages
 local pages = {}
 for _, name in ipairs(tabNames) do
     local page = Instance.new("Frame")
@@ -140,7 +134,6 @@ for _, name in ipairs(tabNames) do
 end
 pages["Main"].Visible = true
 
--- Helper to create buttons
 local buttonInstances = {}
 
 local function addButtonToPage(page, name, x, y, w, h, textSize)
@@ -162,7 +155,9 @@ local function addButtonToPage(page, name, x, y, w, h, textSize)
     btnTextStroke.Thickness = 2
     btnTextStroke.Parent = btn
     
-    local uc = Instance.new("UICorner"); uc.CornerRadius = UDim.new(0,8); uc.Parent = btn
+    local uc = Instance.new("UICorner")
+    uc.CornerRadius = UDim.new(0,8)
+    uc.Parent = btn
     local stroke = Instance.new("UIStroke")
     stroke.Color = Color3.fromRGB(255, 255, 255)
     stroke.Thickness = 2
@@ -171,7 +166,6 @@ local function addButtonToPage(page, name, x, y, w, h, textSize)
     return btn
 end
 
--- Layout buttons
 addButtonToPage(pages["Main"], "AIMBOT: OFF", 10, 8, 160, 32, 14)
 addButtonToPage(pages["Main"], "KILL ALL: OFF", 10, 52, 160, 32, 14)
 
@@ -179,10 +173,8 @@ addButtonToPage(pages["Legit"], "WALL CHECK: OFF", 10, 8, 160, 32, 14)
 addButtonToPage(pages["Legit"], "SPEED: OFF", 10, 52, 160, 32, 14)
 addButtonToPage(pages["Legit"], "SPIN: OFF", 10, 96, 160, 32, 14)
 
--- Кнопки для ESP/CHAMS
 addButtonToPage(pages["ESP/CHAMS"], "CHAMS: OFF", 10, 8, 160, 32, 14)
 
--- Credits page
 local creditsLabel = Instance.new("TextLabel")
 creditsLabel.Size = UDim2.new(1, -12, 1, -12)
 creditsLabel.Position = UDim2.new(0, 6, 0, 6)
@@ -206,7 +198,6 @@ creditsStroke.Color = Color3.fromRGB(255, 255, 255)
 creditsStroke.Thickness = 2
 creditsStroke.Parent = creditsLabel
 
--- FOV circle
 local FOVCircle = Instance.new("Frame")
 FOVCircle.Name = "FOVCircle"
 FOVCircle.Size = UDim2.new(0, settings.FOV * 2, 0, settings.FOV * 2)
@@ -217,35 +208,35 @@ FOVCircle.BorderSizePixel = 0
 FOVCircle.Visible = true
 FOVCircle.ZIndex = 9998
 FOVCircle.Parent = ScreenGui
-local CircleCorner = Instance.new("UICorner"); CircleCorner.CornerRadius = UDim.new(1,0); CircleCorner.Parent = FOVCircle
-local CircleStroke = Instance.new("UIStroke"); CircleStroke.Color = Color3.fromRGB(255, 255, 255); CircleStroke.Thickness = 2; CircleStroke.Parent = FOVCircle
+local CircleCorner = Instance.new("UICorner")
+CircleCorner.CornerRadius = UDim.new(1,0)
+CircleCorner.Parent = FOVCircle
+local CircleStroke = Instance.new("UIStroke")
+CircleStroke.Color = Color3.fromRGB(255, 255, 255)
+CircleStroke.Thickness = 2
+CircleStroke.Parent = FOVCircle
 
--- ========== УЛУЧШЕННАЯ СИСТЕМА CHAMS С УРОНОМ ДЛЯ ВСЕХ ИГРОКОВ ==========
 local chamsEnabled = false
 local highlights = {}
 local healthConnections = {}
 local lastHealth = {}
 
--- 🎯 Функция создания подсветки для игрока
 local function createHighlightForPlayer(targetPlayer, character)
     if not character or not targetPlayer or targetPlayer == player then return end
     
-    -- Удаляем старый highlight если есть
     if highlights[targetPlayer] then
         highlights[targetPlayer]:Destroy()
         highlights[targetPlayer] = nil
     end
     
-    -- Отключаем старую связь здоровья если есть
     if healthConnections[targetPlayer] then
         healthConnections[targetPlayer]:Disconnect()
         healthConnections[targetPlayer] = nil
     end
     
-    -- Создаем новый highlight
     local highlight = Instance.new("Highlight")
     highlight.Name = "Chams_" .. targetPlayer.Name
-    highlight.FillColor = Color3.fromRGB(180, 120, 255) -- фиолетовый
+    highlight.FillColor = Color3.fromRGB(180, 120, 255)
     highlight.FillTransparency = 0.7
     highlight.OutlineColor = Color3.fromRGB(180, 120, 255)
     highlight.OutlineTransparency = 0.3
@@ -254,24 +245,19 @@ local function createHighlightForPlayer(targetPlayer, character)
     highlight.Parent = ScreenGui
     highlights[targetPlayer] = highlight
     
-    -- Отслеживаем здоровье если есть humanoid
-    local humanoid = character:WaitForChild("Humanoid", 5) -- Ждем до 5 секунд
+    local humanoid = character:WaitForChild("Humanoid", 5)
     if humanoid then
         lastHealth[targetPlayer] = humanoid.Health
         
-        -- Создаем связь для отслеживания урона
         healthConnections[targetPlayer] = humanoid.HealthChanged:Connect(function(newHealth)
             local oldHealth = lastHealth[targetPlayer] or newHealth
             
-            -- Если здоровье уменьшилось (игрок получил урон)
             if newHealth < oldHealth then
                 local highlight = highlights[targetPlayer]
                 if highlight and highlight.Parent then
-                    -- Меняем цвет на красный
                     highlight.FillColor = Color3.fromRGB(255, 80, 80)
                     highlight.OutlineColor = Color3.fromRGB(255, 80, 80)
                     
-                    -- Возвращаем фиолетовый через 0.5 секунды
                     task.delay(0.5, function()
                         if highlight and highlight.Parent then
                             highlight.FillColor = Color3.fromRGB(180, 120, 255)
@@ -281,45 +267,36 @@ local function createHighlightForPlayer(targetPlayer, character)
                 end
             end
             
-            -- Сохраняем текущее здоровье
             lastHealth[targetPlayer] = newHealth
         end)
-        
-        print("🔹 Создан чамс для: " .. targetPlayer.Name)
     end
 end
 
--- 🔄 Настройка игрока (существующие и новые)
 local function setupPlayer(targetPlayer)
     if targetPlayer == player then return end
     
-    -- Если персонаж уже существует
     if targetPlayer.Character then
         task.spawn(function()
-            task.wait(1) -- Даем время на загрузку
+            task.wait(1)
             if chamsEnabled and targetPlayer.Character then
                 createHighlightForPlayer(targetPlayer, targetPlayer.Character)
             end
         end)
     end
     
-    -- При появлении нового персонажа
     targetPlayer.CharacterAdded:Connect(function(character)
         if chamsEnabled then
-            task.wait(1) -- Даем время на загрузку
+            task.wait(1)
             createHighlightForPlayer(targetPlayer, character)
         end
     end)
 end
 
--- 🚀 Включение Chams для ВСЕХ игроков
 local function enableChams()
     if chamsEnabled then return end
     
     chamsEnabled = true
-    print("🟣 ВКЛЮЧАЕМ CHAMS ДЛЯ ВСЕХ ИГРОКОВ...")
     
-    -- Очищаем старые подсветки
     for targetPlayer, highlight in pairs(highlights) do
         if highlight then
             highlight:Destroy()
@@ -327,7 +304,6 @@ local function enableChams()
     end
     highlights = {}
     
-    -- Отключаем старые соединения
     for targetPlayer, connection in pairs(healthConnections) do
         if connection then
             connection:Disconnect()
@@ -336,27 +312,19 @@ local function enableChams()
     healthConnections = {}
     lastHealth = {}
     
-    -- Создаем подсветки для ВСЕХ существующих игроков
     for _, targetPlayer in pairs(Players:GetPlayers()) do
         if targetPlayer ~= player then
             setupPlayer(targetPlayer)
         end
     end
     
-    -- Отслеживаем НОВЫХ игроков
-    local playerAddedConnection
-    playerAddedConnection = Players.PlayerAdded:Connect(function(newPlayer)
+    Players.PlayerAdded:Connect(function(newPlayer)
         if chamsEnabled then
-            print("🔹 Новый игрок присоединился: " .. newPlayer.Name)
             setupPlayer(newPlayer)
-        else
-            playerAddedConnection:Disconnect()
         end
     end)
     
-    -- Отслеживаем выход игроков
-    local playerRemovingConnection
-    playerRemovingConnection = Players.PlayerRemoving:Connect(function(leftPlayer)
+    Players.PlayerRemoving:Connect(function(leftPlayer)
         if highlights[leftPlayer] then
             highlights[leftPlayer]:Destroy()
             highlights[leftPlayer] = nil
@@ -366,21 +334,14 @@ local function enableChams()
             healthConnections[leftPlayer] = nil
         end
         lastHealth[leftPlayer] = nil
-        print("🔹 Игрок вышел: " .. leftPlayer.Name)
     end)
-    
-    print("✅ CHAMS ВКЛЮЧЕНЫ ДЛЯ ВСЕХ ИГРОКОВ")
-    print("👥 Текущие игроки: " .. #Players:GetPlayers())
 end
 
--- 🚫 Выключение Chams
 local function disableChams()
     if not chamsEnabled then return end
     
     chamsEnabled = false
-    print("🔴 ВЫКЛЮЧАЕМ CHAMS...")
     
-    -- Удаляем все подсветки
     for targetPlayer, highlight in pairs(highlights) do
         if highlight then
             highlight:Destroy()
@@ -388,7 +349,6 @@ local function disableChams()
     end
     highlights = {}
     
-    -- Отключаем все соединения
     for targetPlayer, connection in pairs(healthConnections) do
         if connection then
             connection:Disconnect()
@@ -396,11 +356,8 @@ local function disableChams()
     end
     healthConnections = {}
     lastHealth = {}
-    
-    print("✅ CHAMS ВЫКЛЮЧЕНЫ ДЛЯ ВСЕХ ИГРОКОВ")
 end
 
--- ========== ФУНКЦИЯ СКРЫТИЯ/ПОКАЗА GUI ПРИ НАЖАТИИ G ==========
 local isGUIVisible = true
 local isAnimating = false
 local savedPosition = MainFrame.Position
@@ -491,15 +448,12 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
     if input.KeyCode == Enum.KeyCode.G then
         if isGUIVisible then
             hideGUI()
-            print("🔒 GUI скрыт (нажмите G для показа)")
         else
             showGUI()
-            print("🔓 GUI показан (нажмите G для скрытия)")
         end
     end
 end)
 
--- Dragging for MainFrame
 local dragging, dragStart, startPos = false
 MainFrame.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -518,7 +472,6 @@ UserInputService.InputChanged:Connect(function(input)
     end
 end)
 
--- Tab switching
 for name, btn in pairs(tabButtons) do
     btn.MouseButton1Click:Connect(function()
         for k, page in pairs(pages) do
@@ -527,7 +480,6 @@ for name, btn in pairs(tabButtons) do
     end)
 end
 
--- ========== AIMBOT СИСТЕМА ==========
 local aimbotConnection, speedConnection, spinConnection, killAllConnection
 local isSpeedActive, isSpinActive = false, false
 local currentTarget = nil
@@ -740,19 +692,15 @@ local function startKillAll()
     end
     
     if not settings.KillAllEnabled then return end
-
-    print("🔫 Kill All активирован!")
     
     currentTarget = getRandomAlivePlayer()
     if not currentTarget then
-        print("❌ Нет живых игроков!")
         settings.KillAllEnabled = false
         buttonInstances["KILL ALL: OFF"].Text = "KILL ALL: OFF"
         buttonInstances["KILL ALL: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
         return
     end
     
-    print("🎯 Первая цель: " .. currentTarget.Name)
     teleportToPlayer(currentTarget)
 
     killAllConnection = RunService.Heartbeat:Connect(function()
@@ -761,7 +709,6 @@ local function startKillAll()
                 killAllConnection:Disconnect()
                 killAllConnection = nil
             end
-            print("🔫 Kill All остановлен!")
             return
         end
         
@@ -769,9 +716,7 @@ local function startKillAll()
             currentTarget = getRandomAlivePlayer()
             if currentTarget then
                 teleportToPlayer(currentTarget)
-                print("🎯 Новая цель: " .. currentTarget.Name)
             else
-                print("✅ Все игроки мертвы!")
                 settings.KillAllEnabled = false
                 buttonInstances["KILL ALL: OFF"].Text = "KILL ALL: OFF"
                 buttonInstances["KILL ALL: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
@@ -797,21 +742,18 @@ local function startKillAll()
     end)
 end
 
--- ========== ОБРАБОТЧИКИ КНОПОК ==========
 buttonInstances["AIMBOT: OFF"].MouseButton1Click:Connect(function()
     settings.Enabled = not settings.Enabled
     if settings.Enabled then
         buttonInstances["AIMBOT: OFF"].Text = "AIMBOT: ON"
         buttonInstances["AIMBOT: OFF"].BackgroundColor3 = Color3.fromRGB(50, 150, 50)
         startAimbot()
-        print("🎯 УЛУЧШЕННЫЙ AimBot ВКЛЮЧЕН (FOV: 100)")
     else
         buttonInstances["AIMBOT: OFF"].Text = "AIMBOT: OFF"
         buttonInstances["AIMBOT: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
         if aimbotConnection then aimbotConnection:Disconnect() end
         releaseLeftMouseButton()
         FOVCircle.UIStroke.Color = Color3.fromRGB(255, 0, 0)
-        print("🎯 AimBot ВЫКЛЮЧЕН")
     end
 end)
 
@@ -822,7 +764,6 @@ buttonInstances["KILL ALL: OFF"].MouseButton1Click:Connect(function()
         buttonInstances["KILL ALL: OFF"].Text = "KILL ALL: ON"
         buttonInstances["KILL ALL: OFF"].BackgroundColor3 = Color3.fromRGB(50, 150, 50)
         startKillAll()
-        print("✅ Kill All включен!")
     else
         buttonInstances["KILL ALL: OFF"].Text = "KILL ALL: OFF"
         buttonInstances["KILL ALL: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
@@ -830,7 +771,6 @@ buttonInstances["KILL ALL: OFF"].MouseButton1Click:Connect(function()
             killAllConnection:Disconnect()
             killAllConnection = nil
         end
-        print("❌ Kill All выключен!")
     end
 end)
 
@@ -839,11 +779,9 @@ buttonInstances["WALL CHECK: OFF"].MouseButton1Click:Connect(function()
     if settings.VisibleCheck then
         buttonInstances["WALL CHECK: OFF"].Text = "WALL CHECK: ON"
         buttonInstances["WALL CHECK: OFF"].BackgroundColor3 = Color3.fromRGB(50, 150, 50)
-        print("🔍 Проверка стен ВКЛЮЧЕНА")
     else
         buttonInstances["WALL CHECK: OFF"].Text = "WALL CHECK: OFF"
         buttonInstances["WALL CHECK: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
-        print("🔍 Проверка стен ВЫКЛЮЧЕНА")
     end
 end)
 
@@ -858,12 +796,10 @@ buttonInstances["SPEED: OFF"].MouseButton1Click:Connect(function()
             local humanoid = character:FindFirstChild("Humanoid")
             if humanoid then humanoid.WalkSpeed = 16 end
         end
-        print("🚫 SpeedGlitch ВЫКЛЮЧЕН")
     else
         startSpeedGlitch()
         buttonInstances["SPEED: OFF"].Text = "SPEED: ON"
         buttonInstances["SPEED: OFF"].BackgroundColor3 = Color3.fromRGB(50, 150, 50)
-        print("⚡ SpeedGlitch ВКЛЮЧЕН")
     end
 end)
 
@@ -873,16 +809,13 @@ buttonInstances["SPIN: OFF"].MouseButton1Click:Connect(function()
         isSpinActive = false
         buttonInstances["SPIN: OFF"].Text = "SPIN: OFF"
         buttonInstances["SPIN: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
-        print("🌀 Krutilka ВЫКЛЮЧЕНА")
     else
         startSpin()
         buttonInstances["SPIN: OFF"].Text = "SPIN: ON"
         buttonInstances["SPIN: OFF"].BackgroundColor3 = Color3.fromRGB(50, 150, 50)
-        print("🌀 Krutilka ВКЛЮЧЕНА")
     end
 end)
 
--- Обработчик кнопки CHAMS
 buttonInstances["CHAMS: OFF"].MouseButton1Click:Connect(function()
     settings.ChamsEnabled = not settings.ChamsEnabled
     
@@ -890,35 +823,20 @@ buttonInstances["CHAMS: OFF"].MouseButton1Click:Connect(function()
         buttonInstances["CHAMS: OFF"].Text = "CHAMS: ON"
         buttonInstances["CHAMS: OFF"].BackgroundColor3 = Color3.fromRGB(50, 150, 50)
         enableChams()
-        print("👁️ CHAMS ВКЛЮЧЕНЫ ДЛЯ ВСЕХ ИГРОКОВ!")
-        print("💜 Обычный цвет: фиолетовый")
-        print("🔴 При уроне: красный на 0.5 секунды")
-        print("👥 Работает на всех текущих и новых игроках")
     else
         buttonInstances["CHAMS: OFF"].Text = "CHAMS: OFF"
         buttonInstances["CHAMS: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
         disableChams()
-        print("👁️ CHAMS ВЫКЛЮЧЕНЫ")
     end
 end)
 
--- Обновление FOV круга
 mouse.Move:Connect(function()
     FOVCircle.Position = UDim2.new(0, mouse.X - settings.FOV, 0, mouse.Y - settings.FOV)
 end)
 
--- Перезапуск при смене персонажа
 player.CharacterAdded:Connect(function(character)
-    print("♻️ Персонаж обновлен")
     if settings.Enabled then
         task.wait(2)
         startAimbot()
     end
 end)
-
-print("✅ BANDITS9SCRIPT GUI загружен!")
-print("🎯 УЛУЧШЕННЫЙ AimBot: FOV 100, автоматическая левая кнопка мыши")
-print("👁️ CHAMS С УРОНОМ: фиолетовый + красный при любом уроне на 0.5 сек")
-print("👥 РАБОТАЕТ НА ВСЕХ ИГРОКАХ: текущих и новых")
-print("🎮 Нажмите G для скрытия/показа GUI")
-print("🚀 GUI теперь поверх всего интерфейса Roblox!")
