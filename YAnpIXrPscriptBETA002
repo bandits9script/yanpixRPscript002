@@ -19,7 +19,8 @@ local settings = {
     ShootDelay = 0.1,
     AimAtHead = true,
     KillAllEnabled = false,
-    ChamsEnabled = false
+    ChamsEnabled = false,
+    AntiKill = false
 }
 
 local ScreenGui = Instance.new("ScreenGui")
@@ -172,6 +173,7 @@ addButtonToPage(pages["Main"], "KILL ALL: OFF", 10, 52, 160, 32, 14)
 addButtonToPage(pages["Legit"], "WALL CHECK: OFF", 10, 8, 160, 32, 14)
 addButtonToPage(pages["Legit"], "SPEED: OFF", 10, 52, 160, 32, 14)
 addButtonToPage(pages["Legit"], "SPIN: OFF", 10, 96, 160, 32, 14)
+addButtonToPage(pages["Legit"], "ANTI KILL: OFF", 10, 140, 160, 32, 14)
 
 addButtonToPage(pages["ESP/CHAMS"], "CHAMS: OFF", 10, 8, 160, 32, 14)
 
@@ -480,7 +482,7 @@ for name, btn in pairs(tabButtons) do
     end)
 end
 
-local aimbotConnection, speedConnection, spinConnection, killAllConnection
+local aimbotConnection, speedConnection, spinConnection, killAllConnection, antiKillConnection
 local isSpeedActive, isSpinActive = false, false
 local currentTarget = nil
 local isMouseHeld = false
@@ -742,6 +744,60 @@ local function startKillAll()
     end)
 end
 
+local safePosition = Vector3.new(15, 25, 469)
+local lastPlayerHealth = 100
+
+local function teleportToSafePosition()
+    pcall(function()
+        if player.Character then
+            local root = player.Character:FindFirstChild("HumanoidRootPart")
+            if root then
+                root.CFrame = CFrame.new(safePosition)
+            end
+        end
+    end)
+end
+
+local function startAntiKill()
+    if antiKillConnection then 
+        antiKillConnection:Disconnect()
+        antiKillConnection = nil
+    end
+    
+    antiKillConnection = RunService.Heartbeat:Connect(function()
+        pcall(function()
+            if player.Character and settings.AntiKill then
+                local humanoid = player.Character:FindFirstChild("Humanoid")
+                if humanoid then
+                    local currentHealth = humanoid.Health
+                    
+                    if currentHealth < lastPlayerHealth then
+                        teleportToSafePosition()
+                    end
+                    
+                    lastPlayerHealth = currentHealth
+                end
+            end
+        end)
+    end)
+    
+    player.CharacterAdded:Connect(function(char)
+        wait(2)
+        lastPlayerHealth = 100
+        
+        local humanoid = char:WaitForChild("Humanoid")
+        
+        while settings.AntiKill do
+            wait(0.01)
+            if humanoid.Health < lastPlayerHealth then
+                teleportToSafePosition()
+                lastPlayerHealth = humanoid.Health
+            end
+            lastPlayerHealth = humanoid.Health
+        end
+    end)
+end
+
 buttonInstances["AIMBOT: OFF"].MouseButton1Click:Connect(function()
     settings.Enabled = not settings.Enabled
     if settings.Enabled then
@@ -816,6 +872,22 @@ buttonInstances["SPIN: OFF"].MouseButton1Click:Connect(function()
     end
 end)
 
+buttonInstances["ANTI KILL: OFF"].MouseButton1Click:Connect(function()
+    settings.AntiKill = not settings.AntiKill
+    if settings.AntiKill then
+        buttonInstances["ANTI KILL: OFF"].Text = "ANTI KILL: ON"
+        buttonInstances["ANTI KILL: OFF"].BackgroundColor3 = Color3.fromRGB(50, 150, 50)
+        startAntiKill()
+    else
+        buttonInstances["ANTI KILL: OFF"].Text = "ANTI KILL: OFF"
+        buttonInstances["ANTI KILL: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
+        if antiKillConnection then
+            antiKillConnection:Disconnect()
+            antiKillConnection = nil
+        end
+    end
+end)
+
 buttonInstances["CHAMS: OFF"].MouseButton1Click:Connect(function()
     settings.ChamsEnabled = not settings.ChamsEnabled
     
@@ -838,5 +910,9 @@ player.CharacterAdded:Connect(function(character)
     if settings.Enabled then
         task.wait(2)
         startAimbot()
+    end
+    if settings.AntiKill then
+        task.wait(2)
+        startAntiKill()
     end
 end)
