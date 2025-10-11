@@ -30,11 +30,126 @@ ScreenGui.ResetOnSpawn = false
 ScreenGui.DisplayOrder = 9999
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
+-- Halloween decorations
+local halloweenEmojis = {"🎃", "👻", "🕷️"}
+local decorations = {}
+local decorationConnections = {}
+
+local function createHalloweenDecorations()
+    for i = 1, 15 do
+        local emoji = Instance.new("TextLabel")
+        emoji.Name = "HalloweenEmoji_" .. i
+        emoji.Size = UDim2.new(0, 30, 0, 30)
+        emoji.Position = UDim2.new(
+            math.random() * 0.9,
+            math.random(-50, 50),
+            math.random() * 0.9, 
+            math.random(-50, 50)
+        )
+        emoji.BackgroundTransparency = 1
+        emoji.Text = halloweenEmojis[math.random(1, 3)]
+        emoji.TextColor3 = Color3.fromRGB(255, 165, 0)
+        emoji.TextSize = math.random(20, 30)
+        emoji.Font = Enum.Font.SourceSansBold
+        emoji.ZIndex = 9997
+        emoji.Parent = ScreenGui
+        
+        -- Анимация движения смайликов снизу вверх
+        local startY = 1.1
+        local endY = -0.1
+        local speed = math.random(20, 40) / 100
+        
+        local function animateEmoji()
+            local currentTime = 0
+            local connection = RunService.RenderStepped:Connect(function(delta)
+                if not emoji or not emoji.Parent then
+                    connection:Disconnect()
+                    return
+                end
+                
+                currentTime = currentTime + delta * speed
+                local progress = (math.sin(currentTime) + 1) / 2
+                local yPos = startY + (endY - startY) * progress
+                
+                emoji.Position = UDim2.new(
+                    emoji.Position.X.Scale,
+                    emoji.Position.X.Offset + math.sin(currentTime * 0.5) * 2,
+                    yPos,
+                    emoji.Position.Y.Offset
+                )
+            end)
+            
+            decorationConnections[i] = connection
+        end
+        
+        animateEmoji()
+        table.insert(decorations, emoji)
+    end
+end
+
+createHalloweenDecorations()
+
+local function hideHalloweenDecorations()
+    for _, connection in pairs(decorationConnections) do
+        if connection then
+            connection:Disconnect()
+        end
+    end
+    
+    for _, emoji in pairs(decorations) do
+        if emoji and emoji.Parent then
+            emoji.Visible = false
+        end
+    end
+end
+
+local function showHalloweenDecorations()
+    for _, emoji in pairs(decorations) do
+        if emoji and emoji.Parent then
+            emoji.Visible = true
+        end
+    end
+    
+    -- Перезапускаем анимации
+    for i, emoji in pairs(decorations) do
+        if emoji and emoji.Parent then
+            local startY = 1.1
+            local endY = -0.1
+            local speed = math.random(20, 40) / 100
+            
+            local function animateEmoji()
+                local currentTime = 0
+                local connection = RunService.RenderStepped:Connect(function(delta)
+                    if not emoji or not emoji.Parent then
+                        connection:Disconnect()
+                        return
+                    end
+                    
+                    currentTime = currentTime + delta * speed
+                    local progress = (math.sin(currentTime) + 1) / 2
+                    local yPos = startY + (endY - startY) * progress
+                    
+                    emoji.Position = UDim2.new(
+                        emoji.Position.X.Scale,
+                        emoji.Position.X.Offset + math.sin(currentTime * 0.5) * 2,
+                        yPos,
+                        emoji.Position.Y.Offset
+                    )
+                end)
+                
+                decorationConnections[i] = connection
+            end
+            
+            animateEmoji()
+        end
+    end
+end
+
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, 360, 0, 250)
 MainFrame.Position = UDim2.new(0.5, -180, 0.5, -125)
-MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 40)
+MainFrame.BackgroundColor3 = Color3.fromRGB(40, 20, 0)
 MainFrame.BackgroundTransparency = 0.1
 MainFrame.BorderSizePixel = 0
 MainFrame.ZIndex = 9999
@@ -45,35 +160,43 @@ UICorner.CornerRadius = UDim.new(0, 10)
 UICorner.Parent = MainFrame
 
 local UIStroke = Instance.new("UIStroke")
-UIStroke.Color = Color3.fromRGB(255, 255, 255)
-UIStroke.Thickness = 2
+UIStroke.Color = Color3.fromRGB(255, 140, 0)
+UIStroke.Thickness = 3
 UIStroke.Parent = MainFrame
 
+-- Neon title effect
 local Title = Instance.new("TextLabel")
 Title.Size = UDim2.new(1, 0, 0, 28)
 Title.Position = UDim2.new(0, 0, 0, 0)
-Title.BackgroundColor3 = Color3.fromRGB(30, 30, 60)
+Title.BackgroundColor3 = Color3.fromRGB(60, 30, 0)
 Title.BackgroundTransparency = 0.2
 Title.Text = "BANDITS9SCRIPT™"
-Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextColor3 = Color3.fromRGB(255, 165, 0)
 Title.Font = Enum.Font.SourceSansBold
 Title.TextSize = 16
 Title.BorderSizePixel = 0
 Title.ZIndex = 10000
 Title.Parent = MainFrame
 
+-- Neon text effect
 local TitleTextStroke = Instance.new("UIStroke")
 TitleTextStroke.Color = Color3.fromRGB(0, 0, 0)
 TitleTextStroke.Thickness = 2
 TitleTextStroke.Parent = Title
+
+local TitleGlow = Instance.new("UIStroke")
+TitleGlow.Color = Color3.fromRGB(255, 69, 0)
+TitleGlow.Thickness = 3
+TitleGlow.Transparency = 0.5
+TitleGlow.Parent = Title
 
 local TitleCorner = Instance.new("UICorner")
 TitleCorner.CornerRadius = UDim.new(0, 8)
 TitleCorner.Parent = Title
 
 local TitleStroke = Instance.new("UIStroke")
-TitleStroke.Color = Color3.fromRGB(255, 255, 255)
-TitleStroke.Thickness = 1
+TitleStroke.Color = Color3.fromRGB(255, 140, 0)
+TitleStroke.Thickness = 2
 TitleStroke.Parent = Title
 
 local TabsFrame = Instance.new("Frame")
@@ -90,11 +213,11 @@ for i, name in ipairs(tabNames) do
     btn.Name = name .. "Tab"
     btn.Size = UDim2.new(1, 0, 0, 30)
     btn.Position = UDim2.new(0, 0, 0, (i-1)*35)
-    btn.BackgroundColor3 = Color3.fromRGB(40, 40, 80)
+    btn.BackgroundColor3 = Color3.fromRGB(80, 40, 0)
     btn.Text = name
     btn.Font = Enum.Font.SourceSansBold
     btn.TextSize = 12
-    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextColor3 = Color3.fromRGB(255, 140, 0)
     btn.BorderSizePixel = 0
     btn.ZIndex = 10001
     btn.Parent = TabsFrame
@@ -108,8 +231,8 @@ for i, name in ipairs(tabNames) do
     c.CornerRadius = UDim.new(0,6)
     c.Parent = btn
     local stroke = Instance.new("UIStroke")
-    stroke.Color = Color3.fromRGB(255, 255, 255)
-    stroke.Thickness = 1
+    stroke.Color = Color3.fromRGB(255, 140, 0)
+    stroke.Thickness = 2
     stroke.Parent = btn
     tabButtons[name] = btn
 end
@@ -142,9 +265,9 @@ local function addButtonToPage(page, name, x, y, w, h, textSize)
     btn.Name = name:gsub(" ", "_")
     btn.Size = UDim2.new(0, w or 140, 0, h or 30)
     btn.Position = UDim2.new(0, x or 0, 0, y or 0)
-    btn.BackgroundColor3 = Color3.fromRGB(120, 30, 30)
+    btn.BackgroundColor3 = Color3.fromRGB(120, 60, 0)
     btn.Text = name
-    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextColor3 = Color3.fromRGB(255, 140, 0)
     btn.Font = Enum.Font.SourceSansBold
     btn.TextSize = textSize or 14
     btn.BorderSizePixel = 0
@@ -160,7 +283,7 @@ local function addButtonToPage(page, name, x, y, w, h, textSize)
     uc.CornerRadius = UDim.new(0,8)
     uc.Parent = btn
     local stroke = Instance.new("UIStroke")
-    stroke.Color = Color3.fromRGB(255, 255, 255)
+    stroke.Color = Color3.fromRGB(255, 140, 0)
     stroke.Thickness = 2
     stroke.Parent = btn
     buttonInstances[name] = btn
@@ -182,7 +305,7 @@ creditsLabel.Size = UDim2.new(1, -12, 1, -12)
 creditsLabel.Position = UDim2.new(0, 6, 0, 6)
 creditsLabel.BackgroundTransparency = 1
 creditsLabel.Text = "BANDITS9SCRIPT™\n\nBETA 00.2\n\nПОДПИШИСЬ НА ТЕЛЕГРАМ ПЛИС"
-creditsLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+creditsLabel.TextColor3 = Color3.fromRGB(255, 140, 0)
 creditsLabel.Font = Enum.Font.SourceSansBold
 creditsLabel.TextSize = 16
 creditsLabel.TextWrapped = true
@@ -196,15 +319,16 @@ creditsTextStroke.Thickness = 2
 creditsTextStroke.Parent = creditsLabel
 
 local creditsStroke = Instance.new("UIStroke")
-creditsStroke.Color = Color3.fromRGB(255, 255, 255)
+creditsStroke.Color = Color3.fromRGB(255, 140, 0)
 creditsStroke.Thickness = 2
 creditsStroke.Parent = creditsLabel
 
+-- Orange FOV Circle
 local FOVCircle = Instance.new("Frame")
 FOVCircle.Name = "FOVCircle"
 FOVCircle.Size = UDim2.new(0, settings.FOV * 2, 0, settings.FOV * 2)
 FOVCircle.Position = UDim2.new(0, mouse.X - settings.FOV, 0, mouse.Y - settings.FOV)
-FOVCircle.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+FOVCircle.BackgroundColor3 = Color3.fromRGB(255, 165, 0)
 FOVCircle.BackgroundTransparency = 0.9
 FOVCircle.BorderSizePixel = 0
 FOVCircle.Visible = true
@@ -214,10 +338,11 @@ local CircleCorner = Instance.new("UICorner")
 CircleCorner.CornerRadius = UDim.new(1,0)
 CircleCorner.Parent = FOVCircle
 local CircleStroke = Instance.new("UIStroke")
-CircleStroke.Color = Color3.fromRGB(255, 255, 255)
+CircleStroke.Color = Color3.fromRGB(255, 140, 0)
 CircleStroke.Thickness = 2
 CircleStroke.Parent = FOVCircle
 
+-- Rest of the code remains exactly the same...
 local chamsEnabled = false
 local highlights = {}
 local healthConnections = {}
@@ -238,9 +363,9 @@ local function createHighlightForPlayer(targetPlayer, character)
     
     local highlight = Instance.new("Highlight")
     highlight.Name = "Chams_" .. targetPlayer.Name
-    highlight.FillColor = Color3.fromRGB(180, 120, 255)
+    highlight.FillColor = Color3.fromRGB(255, 165, 0)
     highlight.FillTransparency = 0.7
-    highlight.OutlineColor = Color3.fromRGB(180, 120, 255)
+    highlight.OutlineColor = Color3.fromRGB(255, 140, 0)
     highlight.OutlineTransparency = 0.3
     highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
     highlight.Adornee = character
@@ -257,13 +382,13 @@ local function createHighlightForPlayer(targetPlayer, character)
             if newHealth < oldHealth then
                 local highlight = highlights[targetPlayer]
                 if highlight and highlight.Parent then
-                    highlight.FillColor = Color3.fromRGB(255, 80, 80)
-                    highlight.OutlineColor = Color3.fromRGB(255, 80, 80)
+                    highlight.FillColor = Color3.fromRGB(255, 69, 0)
+                    highlight.OutlineColor = Color3.fromRGB(255, 69, 0)
                     
                     task.delay(0.5, function()
                         if highlight and highlight.Parent then
-                            highlight.FillColor = Color3.fromRGB(180, 120, 255)
-                            highlight.OutlineColor = Color3.fromRGB(180, 120, 255)
+                            highlight.FillColor = Color3.fromRGB(255, 165, 0)
+                            highlight.OutlineColor = Color3.fromRGB(255, 140, 0)
                         end
                     end)
                 end
@@ -370,6 +495,9 @@ local function hideGUI()
     
     savedPosition = MainFrame.Position
     
+    -- Скрываем смайлики при скрытии GUI
+    hideHalloweenDecorations()
+    
     local tweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
     
     local hideTween = TweenService:Create(MainFrame, tweenInfo, {
@@ -410,6 +538,9 @@ local function showGUI()
     
     MainFrame.Visible = true
     MainFrame.Position = savedPosition
+    
+    -- Показываем смайлики при показе GUI
+    showHalloweenDecorations()
     
     local tweenInfo = TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
     
@@ -488,6 +619,7 @@ local currentTarget = nil
 local isMouseHeld = false
 local lastShootTime = 0
 
+-- УЛУЧШЕННАЯ ФУНКЦИЯ ДЛЯ ЗАЖАТИЯ ЛЕВОЙ КНОПКИ МЫШИ
 local function holdLeftMouseButton()
     if not isMouseHeld then
         VirtualInputManager:SendMouseButtonEvent(mouse.X, mouse.Y, 0, true, game, 1)
@@ -579,9 +711,11 @@ local function aimAtPlayer(target)
     local targetCFrame = CFrame.lookAt(currentCFrame.Position, targetPosition)
     camera.CFrame = currentCFrame:Lerp(targetCFrame, 0.9)
     
+    -- УЛУЧШЕННЫЙ АВТО-СТРЕЛ - ВСЕГДА ЗАЖИМАЕТ ЛЕВУЮ КНОПКУ ПРИ НАВОДКЕ
     if settings.AutoShoot then
         local currentTime = tick()
         if currentTime - lastShootTime >= settings.ShootDelay then
+            -- ЗАЖИМАЕМ ЛЕВУЮ КНОПКУ МЫШИ И НЕ ОТПУСКАЕМ ПОКА ЦЕЛЬ В FOV
             holdLeftMouseButton()
             lastShootTime = currentTime
         end
@@ -595,7 +729,7 @@ local function startAimbot()
     
     aimbotConnection = RunService.RenderStepped:Connect(function()
         if not settings.Enabled then 
-            FOVCircle.UIStroke.Color = Color3.fromRGB(255, 0, 0)
+            FOVCircle.UIStroke.Color = Color3.fromRGB(255, 140, 0)
             releaseLeftMouseButton()
             return 
         end
@@ -604,14 +738,16 @@ local function startAimbot()
         if closestPlayer then
             local success = aimAtPlayer(closestPlayer)
             if success then
-                FOVCircle.UIStroke.Color = Color3.fromRGB(0, 255, 0)
+                FOVCircle.UIStroke.Color = Color3.fromRGB(50, 255, 50)
                 currentTarget = closestPlayer
+                -- ПРОДОЛЖАЕМ ЗАЖИМАТЬ КНОПКУ ПОКА ЦЕЛЬ В FOV
+                holdLeftMouseButton()
             else
                 FOVCircle.UIStroke.Color = Color3.fromRGB(255, 255, 0)
                 releaseLeftMouseButton()
             end
         else
-            FOVCircle.UIStroke.Color = Color3.fromRGB(255, 0, 0)
+            FOVCircle.UIStroke.Color = Color3.fromRGB(255, 140, 0)
             releaseLeftMouseButton()
             currentTarget = nil
         end
@@ -699,7 +835,7 @@ local function startKillAll()
     if not currentTarget then
         settings.KillAllEnabled = false
         buttonInstances["KILL ALL: OFF"].Text = "KILL ALL: OFF"
-        buttonInstances["KILL ALL: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
+        buttonInstances["KILL ALL: OFF"].BackgroundColor3 = Color3.fromRGB(120, 60, 0)
         return
     end
     
@@ -721,7 +857,7 @@ local function startKillAll()
             else
                 settings.KillAllEnabled = false
                 buttonInstances["KILL ALL: OFF"].Text = "KILL ALL: OFF"
-                buttonInstances["KILL ALL: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
+                buttonInstances["KILL ALL: OFF"].BackgroundColor3 = Color3.fromRGB(120, 60, 0)
                 return
             end
         end
@@ -737,9 +873,10 @@ local function startKillAll()
             local offset = Vector3.new(x, 0, z)
             myRoot.CFrame = CFrame.new(targetRoot.Position + offset, targetRoot.Position)
             
-            VirtualInputManager:SendMouseButtonEvent(mouse.X, mouse.Y, 0, true, game, 1)
+            -- В Kill All также зажимаем кнопку мыши
+            holdLeftMouseButton()
             task.wait(0.1)
-            VirtualInputManager:SendMouseButtonEvent(mouse.X, mouse.Y, 0, false, game, 1)
+            releaseLeftMouseButton()
         end
     end)
 end
@@ -806,10 +943,10 @@ buttonInstances["AIMBOT: OFF"].MouseButton1Click:Connect(function()
         startAimbot()
     else
         buttonInstances["AIMBOT: OFF"].Text = "AIMBOT: OFF"
-        buttonInstances["AIMBOT: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
+        buttonInstances["AIMBOT: OFF"].BackgroundColor3 = Color3.fromRGB(120, 60, 0)
         if aimbotConnection then aimbotConnection:Disconnect() end
         releaseLeftMouseButton()
-        FOVCircle.UIStroke.Color = Color3.fromRGB(255, 0, 0)
+        FOVCircle.UIStroke.Color = Color3.fromRGB(255, 140, 0)
     end
 end)
 
@@ -822,7 +959,7 @@ buttonInstances["KILL ALL: OFF"].MouseButton1Click:Connect(function()
         startKillAll()
     else
         buttonInstances["KILL ALL: OFF"].Text = "KILL ALL: OFF"
-        buttonInstances["KILL ALL: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
+        buttonInstances["KILL ALL: OFF"].BackgroundColor3 = Color3.fromRGB(120, 60, 0)
         if killAllConnection then
             killAllConnection:Disconnect()
             killAllConnection = nil
@@ -837,7 +974,7 @@ buttonInstances["WALL CHECK: OFF"].MouseButton1Click:Connect(function()
         buttonInstances["WALL CHECK: OFF"].BackgroundColor3 = Color3.fromRGB(50, 150, 50)
     else
         buttonInstances["WALL CHECK: OFF"].Text = "WALL CHECK: OFF"
-        buttonInstances["WALL CHECK: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
+        buttonInstances["WALL CHECK: OFF"].BackgroundColor3 = Color3.fromRGB(120, 60, 0)
     end
 end)
 
@@ -846,7 +983,7 @@ buttonInstances["SPEED: OFF"].MouseButton1Click:Connect(function()
         if speedConnection then speedConnection:Disconnect() end
         isSpeedActive = false
         buttonInstances["SPEED: OFF"].Text = "SPEED: OFF"
-        buttonInstances["SPEED: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
+        buttonInstances["SPEED: OFF"].BackgroundColor3 = Color3.fromRGB(120, 60, 0)
         local character = player.Character
         if character then
             local humanoid = character:FindFirstChild("Humanoid")
@@ -864,7 +1001,7 @@ buttonInstances["SPIN: OFF"].MouseButton1Click:Connect(function()
         if spinConnection then spinConnection:Disconnect() end
         isSpinActive = false
         buttonInstances["SPIN: OFF"].Text = "SPIN: OFF"
-        buttonInstances["SPIN: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
+        buttonInstances["SPIN: OFF"].BackgroundColor3 = Color3.fromRGB(120, 60, 0)
     else
         startSpin()
         buttonInstances["SPIN: OFF"].Text = "SPIN: ON"
@@ -880,7 +1017,7 @@ buttonInstances["ANTI KILL: OFF"].MouseButton1Click:Connect(function()
         startAntiKill()
     else
         buttonInstances["ANTI KILL: OFF"].Text = "ANTI KILL: OFF"
-        buttonInstances["ANTI KILL: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
+        buttonInstances["ANTI KILL: OFF"].BackgroundColor3 = Color3.fromRGB(120, 60, 0)
         if antiKillConnection then
             antiKillConnection:Disconnect()
             antiKillConnection = nil
@@ -897,7 +1034,7 @@ buttonInstances["CHAMS: OFF"].MouseButton1Click:Connect(function()
         enableChams()
     else
         buttonInstances["CHAMS: OFF"].Text = "CHAMS: OFF"
-        buttonInstances["CHAMS: OFF"].BackgroundColor3 = Color3.fromRGB(120, 30, 30)
+        buttonInstances["CHAMS: OFF"].BackgroundColor3 = Color3.fromRGB(120, 60, 0)
         disableChams()
     end
 end)
