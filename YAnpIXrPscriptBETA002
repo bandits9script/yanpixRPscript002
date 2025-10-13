@@ -12,15 +12,14 @@ local player = Players.LocalPlayer
 local mouse = player:GetMouse()
 
 local settings = {
-    Enabled = false,
-    FOV = 100,
-    VisibleCheck = false,
-    AutoShoot = true,
-    ShootDelay = 0.1,
-    AimAtHead = true,
-    KillAllEnabled = false,
+    SpeedEnabled = false,
+    SpinEnabled = false,
+    AntiKill = false,
     ChamsEnabled = false,
-    AntiKill = false
+    HitboxEnabled = false,
+    HitboxSize = 5,
+    AutoFire = false,
+    AutoFireDelay = 0.1
 }
 
 local ScreenGui = Instance.new("ScreenGui")
@@ -30,7 +29,6 @@ ScreenGui.ResetOnSpawn = false
 ScreenGui.DisplayOrder = 9999
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
--- Halloween decorations
 local halloweenEmojis = {"🎃", "👻", "🕷️"}
 local decorations = {}
 local decorationConnections = {}
@@ -54,7 +52,6 @@ local function createHalloweenDecorations()
         emoji.ZIndex = 9997
         emoji.Parent = ScreenGui
         
-        -- Анимация движения смайликов снизу вверх
         local startY = 1.1
         local endY = -0.1
         local speed = math.random(20, 40) / 100
@@ -89,62 +86,6 @@ end
 
 createHalloweenDecorations()
 
-local function hideHalloweenDecorations()
-    for _, connection in pairs(decorationConnections) do
-        if connection then
-            connection:Disconnect()
-        end
-    end
-    
-    for _, emoji in pairs(decorations) do
-        if emoji and emoji.Parent then
-            emoji.Visible = false
-        end
-    end
-end
-
-local function showHalloweenDecorations()
-    for _, emoji in pairs(decorations) do
-        if emoji and emoji.Parent then
-            emoji.Visible = true
-        end
-    end
-    
-    -- Перезапускаем анимации
-    for i, emoji in pairs(decorations) do
-        if emoji and emoji.Parent then
-            local startY = 1.1
-            local endY = -0.1
-            local speed = math.random(20, 40) / 100
-            
-            local function animateEmoji()
-                local currentTime = 0
-                local connection = RunService.RenderStepped:Connect(function(delta)
-                    if not emoji or not emoji.Parent then
-                        connection:Disconnect()
-                        return
-                    end
-                    
-                    currentTime = currentTime + delta * speed
-                    local progress = (math.sin(currentTime) + 1) / 2
-                    local yPos = startY + (endY - startY) * progress
-                    
-                    emoji.Position = UDim2.new(
-                        emoji.Position.X.Scale,
-                        emoji.Position.X.Offset + math.sin(currentTime * 0.5) * 2,
-                        yPos,
-                        emoji.Position.Y.Offset
-                    )
-                end)
-                
-                decorationConnections[i] = connection
-            end
-            
-            animateEmoji()
-        end
-    end
-end
-
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, 360, 0, 250)
@@ -164,7 +105,6 @@ UIStroke.Color = Color3.fromRGB(255, 140, 0)
 UIStroke.Thickness = 3
 UIStroke.Parent = MainFrame
 
--- Neon title effect
 local Title = Instance.new("TextLabel")
 Title.Size = UDim2.new(1, 0, 0, 28)
 Title.Position = UDim2.new(0, 0, 0, 0)
@@ -178,7 +118,6 @@ Title.BorderSizePixel = 0
 Title.ZIndex = 10000
 Title.Parent = MainFrame
 
--- Neon text effect
 local TitleTextStroke = Instance.new("UIStroke")
 TitleTextStroke.Color = Color3.fromRGB(0, 0, 0)
 TitleTextStroke.Thickness = 2
@@ -290,8 +229,9 @@ local function addButtonToPage(page, name, x, y, w, h, textSize)
     return btn
 end
 
-addButtonToPage(pages["Main"], "AIMBOT: OFF", 10, 8, 160, 32, 14)
-addButtonToPage(pages["Main"], "KILL ALL: OFF", 10, 52, 160, 32, 14)
+addButtonToPage(pages["Main"], "HITBOX: OFF", 10, 8, 160, 32, 14)
+addButtonToPage(pages["Main"], "AUTO FIRE: OFF", 10, 52, 160, 32, 14)
+addButtonToPage(pages["Main"], "KILL ALL: OFF", 10, 96, 160, 32, 14)
 
 addButtonToPage(pages["Legit"], "WALL CHECK: OFF", 10, 8, 160, 32, 14)
 addButtonToPage(pages["Legit"], "SPEED: OFF", 10, 52, 160, 32, 14)
@@ -304,7 +244,7 @@ local creditsLabel = Instance.new("TextLabel")
 creditsLabel.Size = UDim2.new(1, -12, 1, -12)
 creditsLabel.Position = UDim2.new(0, 6, 0, 6)
 creditsLabel.BackgroundTransparency = 1
-creditsLabel.Text = "BANDITS9SCRIPT™\n\nBETA 00.2\n\nПОДПИШИСЬ НА ТЕЛЕГРАМ ПЛИС"
+creditsLabel.Text = "BANDITS9SCRIPT™\n\nBETA 00.3\n\nPress G to hide GUI"
 creditsLabel.TextColor3 = Color3.fromRGB(255, 140, 0)
 creditsLabel.Font = Enum.Font.SourceSansBold
 creditsLabel.TextSize = 16
@@ -323,150 +263,47 @@ creditsStroke.Color = Color3.fromRGB(255, 140, 0)
 creditsStroke.Thickness = 2
 creditsStroke.Parent = creditsLabel
 
--- Orange FOV Circle
-local FOVCircle = Instance.new("Frame")
-FOVCircle.Name = "FOVCircle"
-FOVCircle.Size = UDim2.new(0, settings.FOV * 2, 0, settings.FOV * 2)
-FOVCircle.Position = UDim2.new(0, mouse.X - settings.FOV, 0, mouse.Y - settings.FOV)
-FOVCircle.BackgroundColor3 = Color3.fromRGB(255, 165, 0)
-FOVCircle.BackgroundTransparency = 0.9
-FOVCircle.BorderSizePixel = 0
-FOVCircle.Visible = true
-FOVCircle.ZIndex = 9998
-FOVCircle.Parent = ScreenGui
-local CircleCorner = Instance.new("UICorner")
-CircleCorner.CornerRadius = UDim.new(1,0)
-CircleCorner.Parent = FOVCircle
-local CircleStroke = Instance.new("UIStroke")
-CircleStroke.Color = Color3.fromRGB(255, 140, 0)
-CircleStroke.Thickness = 2
-CircleStroke.Parent = FOVCircle
-
--- Rest of the code remains exactly the same...
 local chamsEnabled = false
 local highlights = {}
-local healthConnections = {}
-local lastHealth = {}
-
-local function createHighlightForPlayer(targetPlayer, character)
-    if not character or not targetPlayer or targetPlayer == player then return end
-    
-    if highlights[targetPlayer] then
-        highlights[targetPlayer]:Destroy()
-        highlights[targetPlayer] = nil
-    end
-    
-    if healthConnections[targetPlayer] then
-        healthConnections[targetPlayer]:Disconnect()
-        healthConnections[targetPlayer] = nil
-    end
-    
-    local highlight = Instance.new("Highlight")
-    highlight.Name = "Chams_" .. targetPlayer.Name
-    highlight.FillColor = Color3.fromRGB(255, 165, 0)
-    highlight.FillTransparency = 0.7
-    highlight.OutlineColor = Color3.fromRGB(255, 140, 0)
-    highlight.OutlineTransparency = 0.3
-    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-    highlight.Adornee = character
-    highlight.Parent = ScreenGui
-    highlights[targetPlayer] = highlight
-    
-    local humanoid = character:WaitForChild("Humanoid", 5)
-    if humanoid then
-        lastHealth[targetPlayer] = humanoid.Health
-        
-        healthConnections[targetPlayer] = humanoid.HealthChanged:Connect(function(newHealth)
-            local oldHealth = lastHealth[targetPlayer] or newHealth
-            
-            if newHealth < oldHealth then
-                local highlight = highlights[targetPlayer]
-                if highlight and highlight.Parent then
-                    highlight.FillColor = Color3.fromRGB(255, 69, 0)
-                    highlight.OutlineColor = Color3.fromRGB(255, 69, 0)
-                    
-                    task.delay(0.5, function()
-                        if highlight and highlight.Parent then
-                            highlight.FillColor = Color3.fromRGB(255, 165, 0)
-                            highlight.OutlineColor = Color3.fromRGB(255, 140, 0)
-                        end
-                    end)
-                end
-            end
-            
-            lastHealth[targetPlayer] = newHealth
-        end)
-    end
-end
-
-local function setupPlayer(targetPlayer)
-    if targetPlayer == player then return end
-    
-    if targetPlayer.Character then
-        task.spawn(function()
-            task.wait(1)
-            if chamsEnabled and targetPlayer.Character then
-                createHighlightForPlayer(targetPlayer, targetPlayer.Character)
-            end
-        end)
-    end
-    
-    targetPlayer.CharacterAdded:Connect(function(character)
-        if chamsEnabled then
-            task.wait(1)
-            createHighlightForPlayer(targetPlayer, character)
-        end
-    end)
-end
 
 local function enableChams()
     if chamsEnabled then return end
-    
     chamsEnabled = true
     
-    for targetPlayer, highlight in pairs(highlights) do
-        if highlight then
-            highlight:Destroy()
-        end
-    end
-    highlights = {}
-    
-    for targetPlayer, connection in pairs(healthConnections) do
-        if connection then
-            connection:Disconnect()
-        end
-    end
-    healthConnections = {}
-    lastHealth = {}
-    
     for _, targetPlayer in pairs(Players:GetPlayers()) do
-        if targetPlayer ~= player then
-            setupPlayer(targetPlayer)
+        if targetPlayer ~= player and targetPlayer.Character then
+            local highlight = Instance.new("Highlight")
+            highlight.Name = "Chams_" .. targetPlayer.Name
+            highlight.FillColor = Color3.fromRGB(255, 165, 0)
+            highlight.FillTransparency = 0.7
+            highlight.OutlineColor = Color3.fromRGB(255, 140, 0)
+            highlight.OutlineTransparency = 0.3
+            highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+            highlight.Adornee = targetPlayer.Character
+            highlight.Parent = ScreenGui
+            highlights[targetPlayer] = highlight
         end
     end
     
     Players.PlayerAdded:Connect(function(newPlayer)
         if chamsEnabled then
-            setupPlayer(newPlayer)
+            newPlayer.CharacterAdded:Connect(function(character)
+                local highlight = Instance.new("Highlight")
+                highlight.FillColor = Color3.fromRGB(255, 165, 0)
+                highlight.FillTransparency = 0.7
+                highlight.OutlineColor = Color3.fromRGB(255, 140, 0)
+                highlight.OutlineTransparency = 0.3
+                highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                highlight.Adornee = character
+                highlight.Parent = ScreenGui
+                highlights[newPlayer] = highlight
+            end)
         end
-    end)
-    
-    Players.PlayerRemoving:Connect(function(leftPlayer)
-        if highlights[leftPlayer] then
-            highlights[leftPlayer]:Destroy()
-            highlights[leftPlayer] = nil
-        end
-        if healthConnections[leftPlayer] then
-            healthConnections[leftPlayer]:Disconnect()
-            healthConnections[leftPlayer] = nil
-        end
-        lastHealth[leftPlayer] = nil
     end)
 end
 
 local function disableChams()
     if not chamsEnabled then return end
-    
     chamsEnabled = false
     
     for targetPlayer, highlight in pairs(highlights) do
@@ -475,151 +312,152 @@ local function disableChams()
         end
     end
     highlights = {}
+end
+
+local hitboxEnabled = false
+local hitboxParts = {}
+local hitboxConnections = {}
+
+local function createHitbox(character)
+    if not character then return end
     
-    for targetPlayer, connection in pairs(healthConnections) do
+    local humanoid = character:FindFirstChild("Humanoid")
+    local rootPart = character:FindFirstChild("HumanoidRootPart")
+    
+    if not humanoid or not rootPart then return end
+    
+    if hitboxParts[character] then
+        for _, part in pairs(hitboxParts[character]) do
+            if part then
+                part:Destroy()
+            end
+        end
+    end
+    
+    hitboxParts[character] = {}
+    
+    local head = character:FindFirstChild("Head")
+    if head then
+        local headHitbox = Instance.new("Part")
+        headHitbox.Name = "HeadHitbox"
+        headHitbox.Size = Vector3.new(settings.HitboxSize, settings.HitboxSize, settings.HitboxSize)
+        headHitbox.CFrame = head.CFrame
+        headHitbox.Anchored = true
+        headHitbox.CanCollide = false
+        headHitbox.Material = Enum.Material.Neon
+        headHitbox.BrickColor = BrickColor.new("Bright violet")
+        headHitbox.Transparency = 0.3
+        headHitbox.Parent = character
+        
+        local pointLight = Instance.new("PointLight")
+        pointLight.Brightness = 3
+        pointLight.Range = 8
+        pointLight.Color = Color3.fromRGB(170, 0, 255)
+        pointLight.Shadows = true
+        pointLight.Parent = headHitbox
+        
+        table.insert(hitboxParts[character], headHitbox)
+        
+        local headConnection = RunService.Heartbeat:Connect(function()
+            if not head or not headHitbox or not headHitbox.Parent then
+                headConnection:Disconnect()
+                return
+            end
+            headHitbox.CFrame = head.CFrame
+        end)
+        
+        table.insert(hitboxConnections, headConnection)
+    end
+    
+    if rootPart then
+        local bodyHitbox = Instance.new("Part")
+        bodyHitbox.Name = "BodyHitbox"
+        bodyHitbox.Size = Vector3.new(settings.HitboxSize * 1.5, settings.HitboxSize * 2, settings.HitboxSize * 1.5)
+        bodyHitbox.CFrame = rootPart.CFrame
+        bodyHitbox.Anchored = true
+        bodyHitbox.CanCollide = false
+        bodyHitbox.Material = Enum.Material.Neon
+        bodyHitbox.BrickColor = BrickColor.new("Bright violet")
+        bodyHitbox.Transparency = 0.5
+        bodyHitbox.Parent = character
+        
+        local pointLight = Instance.new("PointLight")
+        pointLight.Brightness = 2
+        pointLight.Range = 12
+        pointLight.Color = Color3.fromRGB(170, 0, 255)
+        pointLight.Shadows = true
+        pointLight.Parent = bodyHitbox
+        
+        table.insert(hitboxParts[character], bodyHitbox)
+        
+        local bodyConnection = RunService.Heartbeat:Connect(function()
+            if not rootPart or not bodyHitbox or not bodyHitbox.Parent then
+                bodyConnection:Disconnect()
+                return
+            end
+            bodyHitbox.CFrame = rootPart.CFrame
+        end)
+        
+        table.insert(hitboxConnections, bodyConnection)
+    end
+end
+
+local function enableHitbox()
+    if hitboxEnabled then return end
+    hitboxEnabled = true
+    
+    for _, targetPlayer in pairs(Players:GetPlayers()) do
+        if targetPlayer ~= player and targetPlayer.Character then
+            createHitbox(targetPlayer.Character)
+        end
+    end
+    
+    Players.PlayerAdded:Connect(function(newPlayer)
+        if hitboxEnabled then
+            newPlayer.CharacterAdded:Connect(function(character)
+                wait(1)
+                createHitbox(character)
+            end)
+        end
+    end)
+    
+    for _, targetPlayer in pairs(Players:GetPlayers()) do
+        if targetPlayer ~= player then
+            targetPlayer.CharacterAdded:Connect(function(character)
+                if hitboxEnabled then
+                    wait(1)
+                    createHitbox(character)
+                end
+            end)
+        end
+    end
+end
+
+local function disableHitbox()
+    if not hitboxEnabled then return end
+    hitboxEnabled = false
+    
+    for character, parts in pairs(hitboxParts) do
+        for _, part in pairs(parts) do
+            if part then
+                part:Destroy()
+            end
+        end
+    end
+    hitboxParts = {}
+    
+    for _, connection in pairs(hitboxConnections) do
         if connection then
             connection:Disconnect()
         end
     end
-    healthConnections = {}
-    lastHealth = {}
+    hitboxConnections = {}
 end
 
-local isGUIVisible = true
-local isAnimating = false
-local savedPosition = MainFrame.Position
-
-local function hideGUI()
-    if isAnimating then return end
-    isAnimating = true
-    
-    savedPosition = MainFrame.Position
-    
-    -- Скрываем смайлики при скрытии GUI
-    hideHalloweenDecorations()
-    
-    local tweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-    
-    local hideTween = TweenService:Create(MainFrame, tweenInfo, {
-        BackgroundTransparency = 1,
-        Position = UDim2.new(0.5, -180, 0.5, -150)
-    })
-    
-    for _, child in ipairs(MainFrame:GetDescendants()) do
-        if child:IsA("TextLabel") or child:IsA("TextButton") then
-            local textTween = TweenService:Create(child, tweenInfo, {TextTransparency = 1})
-            textTween:Play()
-        end
-        if child:IsA("Frame") and child.BackgroundTransparency < 1 then
-            local bgTween = TweenService:Create(child, tweenInfo, {BackgroundTransparency = 1})
-            bgTween:Play()
-        end
-        if child:FindFirstChild("UIStroke") then
-            local strokeTween = TweenService:Create(child.UIStroke, tweenInfo, {Transparency = 1})
-            strokeTween:Play()
-        end
-    end
-    
-    local strokeTween = TweenService:Create(UIStroke, tweenInfo, {Transparency = 1})
-    strokeTween:Play()
-    
-    hideTween:Play()
-    
-    hideTween.Completed:Connect(function()
-        MainFrame.Visible = false
-        isGUIVisible = false
-        isAnimating = false
-    end)
-end
-
-local function showGUI()
-    if isAnimating then return end
-    isAnimating = true
-    
-    MainFrame.Visible = true
-    MainFrame.Position = savedPosition
-    
-    -- Показываем смайлики при показе GUI
-    showHalloweenDecorations()
-    
-    local tweenInfo = TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-    
-    local showTween = TweenService:Create(MainFrame, tweenInfo, {
-        BackgroundTransparency = 0.1,
-        Position = savedPosition
-    })
-    
-    for _, child in ipairs(MainFrame:GetDescendants()) do
-        if child:IsA("TextLabel") or child:IsA("TextButton") then
-            local textTween = TweenService:Create(child, tweenInfo, {TextTransparency = 0})
-            textTween:Play()
-        end
-        if child:IsA("Frame") and child.BackgroundTransparency < 1 then
-            local bgTween = TweenService:Create(child, tweenInfo, {BackgroundTransparency = 0.2})
-            bgTween:Play()
-        end
-        if child:FindFirstChild("UIStroke") then
-            local strokeTween = TweenService:Create(child.UIStroke, tweenInfo, {Transparency = 0})
-            strokeTween:Play()
-        end
-    end
-    
-    local strokeTween = TweenService:Create(UIStroke, tweenInfo, {Transparency = 0})
-    strokeTween:Play()
-    
-    showTween:Play()
-    
-    showTween.Completed:Connect(function()
-        isGUIVisible = true
-        isAnimating = false
-    end)
-end
-
-UserInputService.InputBegan:Connect(function(input, gameProcessed)
-    if gameProcessed then return end
-    
-    if input.KeyCode == Enum.KeyCode.G then
-        if isGUIVisible then
-            hideGUI()
-        else
-            showGUI()
-        end
-    end
-end)
-
-local dragging, dragStart, startPos = false
-MainFrame.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging, dragStart, startPos = true, input.Position, MainFrame.Position
-    end
-end)
-MainFrame.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = false
-    end
-end)
-UserInputService.InputChanged:Connect(function(input)
-    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
-        local delta = input.Position - dragStart
-        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-    end
-end)
-
-for name, btn in pairs(tabButtons) do
-    btn.MouseButton1Click:Connect(function()
-        for k, page in pairs(pages) do
-            page.Visible = (k == name)
-        end
-    end)
-end
-
-local aimbotConnection, speedConnection, spinConnection, killAllConnection, antiKillConnection
-local isSpeedActive, isSpinActive = false, false
-local currentTarget = nil
+local autoFireConnection
 local isMouseHeld = false
-local lastShootTime = 0
+local lastFireTime = 0
 
--- УЛУЧШЕННАЯ ФУНКЦИЯ ДЛЯ ЗАЖАТИЯ ЛЕВОЙ КНОПКИ МЫШИ
 local function holdLeftMouseButton()
     if not isMouseHeld then
         VirtualInputManager:SendMouseButtonEvent(mouse.X, mouse.Y, 0, true, game, 1)
@@ -634,156 +472,72 @@ local function releaseLeftMouseButton()
     end
 end
 
-local function isPlayerVisible(targetPlayer)
-    if not settings.VisibleCheck then return true end
-    local camera = Workspace.CurrentCamera
-    local targetCharacter = targetPlayer.Character
-    if not targetCharacter then return false end
+local function startAutoFire()
+    if autoFireConnection then autoFireConnection:Disconnect() end
     
-    local head = targetCharacter:FindFirstChild("Head")
-    if not head then return false end
-    
-    local rayOrigin = camera.CFrame.Position
-    local rayDirection = (head.Position - rayOrigin).Unit * 1000
-    
-    local ray = Ray.new(rayOrigin, rayDirection)
-    local ignoreList = {player.Character, camera}
-    local hit, hitPosition = Workspace:FindPartOnRayWithIgnoreList(ray, ignoreList)
-    
-    if hit then
-        local hitCharacter = hit:FindFirstAncestorOfClass("Model")
-        return hitCharacter == targetCharacter
-    end
-    
-    return false
-end
-
-local function getClosestPlayerInFOV()
-    local closestPlayer, closestDistance = nil, settings.FOV
-    local camera = Workspace.CurrentCamera
-    
-    for _, v in pairs(Players:GetPlayers()) do
-        if v == player then continue end
-        if not v.Character then continue end
-        
-        local humanoid = v.Character:FindFirstChild("Humanoid")
-        if not humanoid or humanoid.Health <= 0 then continue end
-        
-        local head = v.Character:FindFirstChild("Head")
-        if not head then continue end
-        
-        local screenPoint, onScreen = camera:WorldToViewportPoint(head.Position)
-        
-        if onScreen then
-            local mousePos = Vector2.new(mouse.X, mouse.Y)
-            local playerPos = Vector2.new(screenPoint.X, screenPoint.Y)
-            local distance = (mousePos - playerPos).Magnitude
-            
-            if distance <= closestDistance then
-                local isVisible = isPlayerVisible(v)
-                if isVisible then
-                    closestDistance, closestPlayer = distance, v
-                end
-            end
-        end
-    end
-    return closestPlayer, closestDistance
-end
-
-local function aimAtPlayer(target)
-    if not target or not target.Character then 
-        releaseLeftMouseButton()
-        return false 
-    end
-    
-    local camera = Workspace.CurrentCamera
-    local targetCharacter = target.Character
-    
-    local head = targetCharacter:FindFirstChild("Head")
-    if not head then 
-        releaseLeftMouseButton()
-        return false 
-    end
-    
-    local targetPosition = head.Position
-    
-    local currentCFrame = camera.CFrame
-    local targetCFrame = CFrame.lookAt(currentCFrame.Position, targetPosition)
-    camera.CFrame = currentCFrame:Lerp(targetCFrame, 0.9)
-    
-    -- УЛУЧШЕННЫЙ АВТО-СТРЕЛ - ВСЕГДА ЗАЖИМАЕТ ЛЕВУЮ КНОПКУ ПРИ НАВОДКЕ
-    if settings.AutoShoot then
-        local currentTime = tick()
-        if currentTime - lastShootTime >= settings.ShootDelay then
-            -- ЗАЖИМАЕМ ЛЕВУЮ КНОПКУ МЫШИ И НЕ ОТПУСКАЕМ ПОКА ЦЕЛЬ В FOV
-            holdLeftMouseButton()
-            lastShootTime = currentTime
-        end
-    end
-    
-    return true
-end
-
-local function startAimbot()
-    if aimbotConnection then aimbotConnection:Disconnect() end
-    
-    aimbotConnection = RunService.RenderStepped:Connect(function()
-        if not settings.Enabled then 
-            FOVCircle.UIStroke.Color = Color3.fromRGB(255, 140, 0)
+    autoFireConnection = RunService.Heartbeat:Connect(function()
+        if not settings.AutoFire then 
             releaseLeftMouseButton()
             return 
         end
         
-        local closestPlayer, distance = getClosestPlayerInFOV()
-        if closestPlayer then
-            local success = aimAtPlayer(closestPlayer)
-            if success then
-                FOVCircle.UIStroke.Color = Color3.fromRGB(50, 255, 50)
-                currentTarget = closestPlayer
-                -- ПРОДОЛЖАЕМ ЗАЖИМАТЬ КНОПКУ ПОКА ЦЕЛЬ В FOV
-                holdLeftMouseButton()
-            else
-                FOVCircle.UIStroke.Color = Color3.fromRGB(255, 255, 0)
-                releaseLeftMouseButton()
-            end
+        local currentTime = tick()
+        if currentTime - lastFireTime >= settings.AutoFireDelay then
+            holdLeftMouseButton()
+            lastFireTime = currentTime
         else
-            FOVCircle.UIStroke.Color = Color3.fromRGB(255, 140, 0)
             releaseLeftMouseButton()
-            currentTarget = nil
         end
     end)
 end
 
-local function getRandomAlivePlayer()
-    local alivePlayers = {}
-    for _, v in pairs(Players:GetPlayers()) do
-        if v == player then continue end
-        if not v.Character then continue end
-        local humanoid = v.Character:FindFirstChild("Humanoid")
-        if humanoid and humanoid.Health > 0 then
-            table.insert(alivePlayers, v)
+local killAllConnection
+
+local function startKillAll()
+    if killAllConnection then 
+        killAllConnection:Disconnect()
+        killAllConnection = nil
+    end
+    
+    if not settings.KillAllEnabled then return end
+    
+    killAllConnection = RunService.Heartbeat:Connect(function()
+        if not settings.KillAllEnabled then
+            if killAllConnection then
+                killAllConnection:Disconnect()
+                killAllConnection = nil
+            end
+            return
         end
-    end
-    return #alivePlayers > 0 and alivePlayers[math.random(1, #alivePlayers)] or nil
+        
+        local targetPlayer = nil
+        for _, v in pairs(Players:GetPlayers()) do
+            if v ~= player and v.Character then
+                local humanoid = v.Character:FindFirstChild("Humanoid")
+                if humanoid and humanoid.Health > 0 then
+                    targetPlayer = v
+                    break
+                end
+            end
+        end
+        
+        if targetPlayer and targetPlayer.Character then
+            settings.AutoFire = true
+            startAutoFire()
+        else
+            settings.KillAllEnabled = false
+            settings.AutoFire = false
+            buttonInstances["KILL ALL: OFF"].Text = "KILL ALL: OFF"
+            buttonInstances["KILL ALL: OFF"].BackgroundColor3 = Color3.fromRGB(120, 60, 0)
+            buttonInstances["AUTO FIRE: OFF"].Text = "AUTO FIRE: OFF"
+            buttonInstances["AUTO FIRE: OFF"].BackgroundColor3 = Color3.fromRGB(120, 60, 0)
+            releaseLeftMouseButton()
+        end
+    end)
 end
 
-local function teleportToPlayer(targetPlayer)
-    if not targetPlayer or not targetPlayer.Character then return false end
-    local targetRoot = targetPlayer.Character:FindFirstChild("HumanoidRootPart")
-    local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-    if targetRoot and myRoot then
-        local offset = Vector3.new(math.random(-5, 5), 0, math.random(-5, 5))
-        myRoot.CFrame = targetRoot.CFrame + offset
-        return true
-    end
-    return false
-end
-
-local function isPlayerAlive(targetPlayer)
-    if not targetPlayer or not targetPlayer.Character then return false end
-    local humanoid = targetPlayer.Character:FindFirstChild("Humanoid")
-    return humanoid and humanoid.Health > 0
-end
+local speedConnection
+local isSpeedActive = false
 
 local function startSpeedGlitch()
     if speedConnection then speedConnection:Disconnect() end
@@ -793,18 +547,15 @@ local function startSpeedGlitch()
         local character = player.Character
         if character and isSpeedActive then
             local humanoid = character:FindFirstChild("Humanoid")
-            local rootPart = character:FindFirstChild("HumanoidRootPart")
-            if humanoid and rootPart then
-                humanoid.WalkSpeed = 100
-                if humanoid.Jump then
-                    local camera = Workspace.CurrentCamera
-                    local direction = camera.CFrame.LookVector
-                    rootPart.Velocity = rootPart.Velocity + direction * 100
-                end
+            if humanoid then
+                humanoid.WalkSpeed = 50
             end
         end
     end)
 end
+
+local spinConnection
+local isSpinActive = false
 
 local function startSpin()
     if spinConnection then spinConnection:Disconnect() end
@@ -816,72 +567,15 @@ local function startSpin()
             local rootPart = character:FindFirstChild("HumanoidRootPart")
             if rootPart then
                 local currentCFrame = rootPart.CFrame
-                local newRotation = currentCFrame * CFrame.Angles(0, math.rad(50), 0)
+                local newRotation = currentCFrame * CFrame.Angles(0, math.rad(10), 0)
                 rootPart.CFrame = newRotation
             end
         end
     end)
 end
 
-local function startKillAll()
-    if killAllConnection then 
-        killAllConnection:Disconnect()
-        killAllConnection = nil
-    end
-    
-    if not settings.KillAllEnabled then return end
-    
-    currentTarget = getRandomAlivePlayer()
-    if not currentTarget then
-        settings.KillAllEnabled = false
-        buttonInstances["KILL ALL: OFF"].Text = "KILL ALL: OFF"
-        buttonInstances["KILL ALL: OFF"].BackgroundColor3 = Color3.fromRGB(120, 60, 0)
-        return
-    end
-    
-    teleportToPlayer(currentTarget)
-
-    killAllConnection = RunService.Heartbeat:Connect(function()
-        if not settings.KillAllEnabled then
-            if killAllConnection then
-                killAllConnection:Disconnect()
-                killAllConnection = nil
-            end
-            return
-        end
-        
-        if not isPlayerAlive(currentTarget) then
-            currentTarget = getRandomAlivePlayer()
-            if currentTarget then
-                teleportToPlayer(currentTarget)
-            else
-                settings.KillAllEnabled = false
-                buttonInstances["KILL ALL: OFF"].Text = "KILL ALL: OFF"
-                buttonInstances["KILL ALL: OFF"].BackgroundColor3 = Color3.fromRGB(120, 60, 0)
-                return
-            end
-        end
-        
-        local myCharacter = player.Character
-        local myRoot = myCharacter and myCharacter:FindFirstChild("HumanoidRootPart")
-        local targetRoot = currentTarget.Character and currentTarget.Character:FindFirstChild("HumanoidRootPart")
-        
-        if myRoot and targetRoot then
-            local angle = tick() * 10
-            local radius = 5
-            local x, z = math.cos(angle) * radius, math.sin(angle) * radius
-            local offset = Vector3.new(x, 0, z)
-            myRoot.CFrame = CFrame.new(targetRoot.Position + offset, targetRoot.Position)
-            
-            -- В Kill All также зажимаем кнопку мыши
-            holdLeftMouseButton()
-            task.wait(0.1)
-            releaseLeftMouseButton()
-        end
-    end)
-end
-
-local safePosition = Vector3.new(15, 25, 469)
+local antiKillConnection
+local safePosition = Vector3.new(0, 25, 0)
 local lastPlayerHealth = 100
 
 local function teleportToSafePosition()
@@ -917,36 +611,125 @@ local function startAntiKill()
             end
         end)
     end)
-    
-    player.CharacterAdded:Connect(function(char)
-        wait(2)
-        lastPlayerHealth = 100
-        
-        local humanoid = char:WaitForChild("Humanoid")
-        
-        while settings.AntiKill do
-            wait(0.01)
-            if humanoid.Health < lastPlayerHealth then
-                teleportToSafePosition()
-                lastPlayerHealth = humanoid.Health
-            end
-            lastPlayerHealth = humanoid.Health
+end
+
+local hitboxMenu = Instance.new("Frame")
+hitboxMenu.Name = "HitboxMenu"
+hitboxMenu.Size = UDim2.new(0, 250, 0, 150)
+hitboxMenu.Position = UDim2.new(0.5, -125, 0.5, -75)
+hitboxMenu.BackgroundColor3 = Color3.fromRGB(30, 10, 40)
+hitboxMenu.BackgroundTransparency = 0.1
+hitboxMenu.BorderSizePixel = 0
+hitboxMenu.Visible = false
+hitboxMenu.ZIndex = 10000
+hitboxMenu.Parent = ScreenGui
+
+local menuCorner = Instance.new("UICorner")
+menuCorner.CornerRadius = UDim.new(0, 10)
+menuCorner.Parent = hitboxMenu
+
+local menuStroke = Instance.new("UIStroke")
+menuStroke.Color = Color3.fromRGB(170, 0, 255)
+menuStroke.Thickness = 3
+menuStroke.Parent = hitboxMenu
+
+local menuTitle = Instance.new("TextLabel")
+menuTitle.Size = UDim2.new(1, 0, 0, 30)
+menuTitle.Position = UDim2.new(0, 0, 0, 0)
+menuTitle.BackgroundColor3 = Color3.fromRGB(50, 20, 70)
+menuTitle.BackgroundTransparency = 0.2
+menuTitle.Text = "HITBOX SIZE SETTINGS"
+menuTitle.TextColor3 = Color3.fromRGB(200, 100, 255)
+menuTitle.Font = Enum.Font.SourceSansBold
+menuTitle.TextSize = 16
+menuTitle.BorderSizePixel = 0
+menuTitle.ZIndex = 10001
+menuTitle.Parent = hitboxMenu
+
+local titleCorner = Instance.new("UICorner")
+titleCorner.CornerRadius = UDim.new(0, 8)
+titleCorner.Parent = menuTitle
+
+local sizeLabel = Instance.new("TextLabel")
+sizeLabel.Size = UDim2.new(0.8, 0, 0, 25)
+sizeLabel.Position = UDim2.new(0.1, 0, 0.25, 0)
+sizeLabel.BackgroundTransparency = 1
+sizeLabel.Text = "Enter size (1-20):"
+sizeLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+sizeLabel.Font = Enum.Font.SourceSansBold
+sizeLabel.TextSize = 14
+sizeLabel.ZIndex = 10001
+sizeLabel.Parent = hitboxMenu
+
+local textBox = Instance.new("TextBox")
+textBox.Size = UDim2.new(0.6, 0, 0, 30)
+textBox.Position = UDim2.new(0.2, 0, 0.45, 0)
+textBox.BackgroundColor3 = Color3.fromRGB(60, 30, 80)
+textBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+textBox.Font = Enum.Font.SourceSansBold
+textBox.TextSize = 14
+textBox.PlaceholderText = "5"
+textBox.Text = ""
+textBox.ZIndex = 10001
+textBox.Parent = hitboxMenu
+
+local textBoxCorner = Instance.new("UICorner")
+textBoxCorner.CornerRadius = UDim.new(0, 5)
+textBoxCorner.Parent = textBox
+
+local textBoxStroke = Instance.new("UIStroke")
+textBoxStroke.Color = Color3.fromRGB(170, 0, 255)
+textBoxStroke.Thickness = 2
+textBoxStroke.Parent = textBox
+
+local applyButton = Instance.new("TextButton")
+applyButton.Size = UDim2.new(0.4, 0, 0, 30)
+applyButton.Position = UDim2.new(0.3, 0, 0.75, 0)
+applyButton.BackgroundColor3 = Color3.fromRGB(120, 0, 200)
+applyButton.Text = "APPLY"
+applyButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+applyButton.Font = Enum.Font.SourceSansBold
+applyButton.TextSize = 14
+applyButton.ZIndex = 10001
+applyButton.Parent = hitboxMenu
+
+local applyCorner = Instance.new("UICorner")
+applyCorner.CornerRadius = UDim.new(0, 8)
+applyCorner.Parent = applyButton
+
+local applyStroke = Instance.new("UIStroke")
+applyStroke.Color = Color3.fromRGB(200, 100, 255)
+applyStroke.Thickness = 2
+applyStroke.Parent = applyButton
+
+for name, btn in pairs(tabButtons) do
+    btn.MouseButton1Click:Connect(function()
+        for k, page in pairs(pages) do
+            page.Visible = (k == name)
         end
     end)
 end
 
-buttonInstances["AIMBOT: OFF"].MouseButton1Click:Connect(function()
-    settings.Enabled = not settings.Enabled
-    if settings.Enabled then
-        buttonInstances["AIMBOT: OFF"].Text = "AIMBOT: ON"
-        buttonInstances["AIMBOT: OFF"].BackgroundColor3 = Color3.fromRGB(50, 150, 50)
-        startAimbot()
+buttonInstances["HITBOX: OFF"].MouseButton1Click:Connect(function()
+    hitboxMenu.Visible = true
+    textBox.Text = tostring(settings.HitboxSize)
+    textBox:CaptureFocus()
+end)
+
+buttonInstances["AUTO FIRE: OFF"].MouseButton1Click:Connect(function()
+    settings.AutoFire = not settings.AutoFire
+    if settings.AutoFire then
+        buttonInstances["AUTO FIRE: OFF"].Text = "AUTO FIRE: ON"
+        buttonInstances["AUTO FIRE: OFF"].BackgroundColor3 = Color3.fromRGB(50, 150, 50)
+        startAutoFire()
     else
-        buttonInstances["AIMBOT: OFF"].Text = "AIMBOT: OFF"
-        buttonInstances["AIMBOT: OFF"].BackgroundColor3 = Color3.fromRGB(120, 60, 0)
-        if aimbotConnection then aimbotConnection:Disconnect() end
+        buttonInstances["AUTO FIRE: OFF"].Text = "AUTO FIRE: OFF"
+        buttonInstances["AUTO FIRE: OFF"].BackgroundColor3 = Color3.fromRGB(120, 60, 0)
+        if autoFireConnection then
+            autoFireConnection:Disconnect()
+            autoFireConnection = nil
+        end
         releaseLeftMouseButton()
-        FOVCircle.UIStroke.Color = Color3.fromRGB(255, 140, 0)
     end
 end)
 
@@ -964,6 +747,10 @@ buttonInstances["KILL ALL: OFF"].MouseButton1Click:Connect(function()
             killAllConnection:Disconnect()
             killAllConnection = nil
         end
+        settings.AutoFire = false
+        buttonInstances["AUTO FIRE: OFF"].Text = "AUTO FIRE: OFF"
+        buttonInstances["AUTO FIRE: OFF"].BackgroundColor3 = Color3.fromRGB(120, 60, 0)
+        releaseLeftMouseButton()
     end
 end)
 
@@ -1039,17 +826,76 @@ buttonInstances["CHAMS: OFF"].MouseButton1Click:Connect(function()
     end
 end)
 
-mouse.Move:Connect(function()
-    FOVCircle.Position = UDim2.new(0, mouse.X - settings.FOV, 0, mouse.Y - settings.FOV)
+applyButton.MouseButton1Click:Connect(function()
+    local newSize = tonumber(textBox.Text)
+    if newSize and newSize >= 1 and newSize <= 20 then
+        settings.HitboxSize = newSize
+        
+        if not hitboxEnabled then
+            hitboxEnabled = true
+            buttonInstances["HITBOX: OFF"].Text = "HITBOX: ON"
+            buttonInstances["HITBOX: OFF"].BackgroundColor3 = Color3.fromRGB(50, 150, 50)
+        end
+        
+        disableHitbox()
+        wait(0.1)
+        enableHitbox()
+        
+        hitboxMenu.Visible = false
+        textBox.Text = ""
+    end
+end)
+
+hitboxMenu.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+    end
+end)
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    
+    if input.KeyCode == Enum.KeyCode.G then
+        local isGUIVisible = MainFrame.Visible
+        MainFrame.Visible = not isGUIVisible
+        hitboxMenu.Visible = false
+    end
 end)
 
 player.CharacterAdded:Connect(function(character)
-    if settings.Enabled then
-        task.wait(2)
-        startAimbot()
-    end
     if settings.AntiKill then
         task.wait(2)
         startAntiKill()
     end
+    if isSpeedActive then
+        task.wait(2)
+        startSpeedGlitch()
+    end
+    if hitboxEnabled then
+        task.wait(2)
+        enableHitbox()
+    end
 end)
+
+local debugLabel = Instance.new("TextLabel")
+debugLabel.Size = UDim2.new(0, 300, 0, 80)
+debugLabel.Position = UDim2.new(0, 10, 0, 10)
+debugLabel.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+debugLabel.BackgroundTransparency = 0.7
+debugLabel.Text = "BANDITS9SCRIPT™ HITBOX\nClick HITBOX to set size\nCurrent: " .. settings.HitboxSize .. "\nPress G to hide GUI"
+debugLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+debugLabel.Font = Enum.Font.SourceSansBold
+debugLabel.TextSize = 14
+debugLabel.TextXAlignment = Enum.TextXAlignment.Left
+debugLabel.TextYAlignment = Enum.TextYAlignment.Top
+debugLabel.Visible = true
+debugLabel.ZIndex = 10000
+debugLabel.Parent = ScreenGui
+
+RunService.RenderStepped:Connect(function()
+    debugLabel.Text = string.format("BANDITS9SCRIPT™ HITBOX\nClick HITBOX to set size\nCurrent: %d\nPress G to hide GUI", settings.HitboxSize)
+end)
+
+print("BANDITS9SCRIPT™ HITBOX EDITION LOADED!")
+print("Click 'HITBOX: OFF' to open settings")
+print("Enter size and click APPLY")
+print("Press G to hide/show GUI")
